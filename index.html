@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Seru: Hukum Dasar Kimia!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+            --accent-color: #FFE66D;
+            --bg-color: #F7FFF7;
+            --text-color: #2C3E50;
+            --correct-color: #7ED321;
+            --wrong-color: #D0021B;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--secondary-color) 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color));
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            display: block;
+        }
+
+        .btn-start, .btn-restart {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 22px;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .btn-start:hover, .btn-restart:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        /* Quiz Screen */
+        #quiz-screen {
+            display: none;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #E2E8F0;
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            font-weight: 900;
+            color: white;
+            background-color: var(--secondary-color);
+            font-size: 16px;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .current-score {
+            font-weight: 800;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            color: #2D3748;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background-color: #F7FAFC;
+            border: 3px solid #E2E8F0;
+            border-radius: 15px;
+            padding: 16px 20px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            position: relative;
+        }
+
+        .option:hover {
+            background-color: var(--bg-color);
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            background-color: #e6ffed;
+            border-color: var(--correct-color);
+            color: #1e4620;
+        }
+
+        .option.correct::after {
+            content: '🌟 Benar!';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--correct-color);
+            font-weight: 900;
+        }
+
+        .option.wrong {
+            background-color: #ffe6e6;
+            border-color: var(--wrong-color);
+            color: #4a0000;
+        }
+
+        .option.wrong::after {
+            content: '❌ Salah';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--wrong-color);
+            font-weight: 900;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+        }
+
+        .btn-next {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-next:hover {
+            background-color: #3eb5ae;
+            transform: translateY(-2px);
+        }
+
+        /* Result Screen */
+        #result-screen {
+            display: none;
+        }
+
+        .mascot {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .score-box {
+            background-color: #F7FAFC;
+            border: 3px dashed var(--accent-color);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 250px;
+        }
+
+        .score-label {
+            font-size: 18px;
+            font-weight: 800;
+            color: #4A5568;
+            margin-bottom: 5px;
+        }
+
+        .score-display {
+            font-size: 70px;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin: 0;
+            text-shadow: 2px 2px 0px var(--accent-color);
+            line-height: 1;
+        }
+
+        .feedback-text {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            color: #2D3748;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+                border-radius: 20px;
+            }
+            h1 { font-size: 26px; }
+            .question-text { font-size: 19px; }
+            .option { font-size: 16px; padding: 14px 15px; }
+            .option.correct::after, .option.wrong::after { font-size: 14px; }
+            .score-display { font-size: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <div class="mascot">👨‍🔬</div>
+            <h1>Petualangan Sains!</h1>
+            <p class="subtitle">Kuis: Hukum Dasar Kimia</p>
+            <p style="margin-bottom: 25px; line-height: 1.6; font-size: 18px;">Halo ilmuwan kecil! Siap menguji pengetahuamu tentang rahasia atom, unsur, dan senyawa? Kerjakan 15 soal ini dengan teliti untuk mendapatkan <b>Nilai 100</b>!</p>
+            <button class="btn-start" onclick="startQuiz()">Mulai Belajar 🚀</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+            
+            <div class="question-header">
+                <div class="question-number" id="question-number">Soal 1 / 15</div>
+                <div class="current-score">Skor: <span id="temp-score">0</span></div>
+            </div>
+            
+            <div class="question-text" id="question-text">Pertanyaan akan muncul di sini?</div>
+            
+            <div class="options" id="options-container">
+                <!-- Options will be generated here -->
+            </div>
+            
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">Pertanyaan Selanjutnya ➡️</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen">
+            <div class="mascot" id="result-mascot">🏆</div>
+            <h1>Kuis Selesai!</h1>
+            <p class="subtitle">Ini dia hasil kerja kerasmu:</p>
+            
+            <div class="score-box">
+                <div class="score-label">NILAI AKHIR</div>
+                <div class="score-display" id="final-score">0</div>
+            </div>
+
+            <p class="feedback-text" id="feedback">Kerja yang bagus!</p>
+            <button class="btn-restart" onclick="restartQuiz()">Main Sekali Lagi 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Siapakah ilmuwan hebat yang pertama kali mengemukakan Hukum Kekekalan Massa?",
+                options: ["Antoine Lavoisier", "Joseph Louis Proust", "John Dalton", "Amedeo Avogadro"],
+                correct: 0
+            },
+            {
+                question: "Hukum Lavoisier (Hukum Kekekalan Massa) menyatakan bahwa...",
+                options: ["Volume gas berbanding lurus dengan suhu", "Perbandingan massa unsur penyusun senyawa selalu tetap", "Massa jenis gas selalu tetap", "Massa zat sebelum dan sesudah reaksi adalah sama"],
+                correct: 3
+            },
+            {
+                question: "Ilmuwan cerdas yang menyatakan Hukum Perbandingan Tetap adalah...",
+                options: ["Lavoisier", "Proust", "Dalton", "Gay-Lussac"],
+                correct: 1
+            },
+            {
+                question: "Menurut Hukum Proust, perbandingan massa hidrogen dan oksigen di dalam air (H2O) selalu...",
+                options: ["2 : 1", "1 : 8", "1 : 2", "8 : 1"],
+                correct: 1
+            },
+            {
+                question: "Hukum Perbandingan Berganda dikemukakan oleh seorang ilmuwan bernama...",
+                options: ["Amedeo Avogadro", "Joseph Louis Proust", "John Dalton", "Antoine Lavoisier"],
+                correct: 2
+            },
+            {
+                question: "Menurut Dalton, jika unsur A dan B membentuk lebih dari satu jenis senyawa, perbandingan massa atom B yang bersenyawa dengan atom A merupakan bilangan...",
+                options: ["Bulat dan sederhana", "Pecahan dan besar", "Imajiner dan tidak terhitung", "Negatif dan kecil"],
+                correct: 0
+            },
+            {
+                question: "Siapakah ilmuwan yang suka meneliti wujud gas dan menemukan Hukum Perbandingan Volume?",
+                options: ["Antoine Lavoisier", "Joseph Louis Proust", "Joseph Louis Gay-Lussac", "John Dalton"],
+                correct: 2
+            },
+            {
+                question: "Hukum Gay-Lussac (Perbandingan Volume) sangat khas, karena ia hanya berlaku untuk zat yang berwujud...",
+                options: ["Padat", "Cair", "Gas", "Plasma"],
+                correct: 2
+            },
+            {
+                question: "'Pada suhu dan tekanan yang sama, semua wujud gas yang bervolume sama pasti mengandung jumlah molekul yang sama.' Ini adalah teori cemerlang dari...",
+                options: ["Hukum Kekekalan Massa", "Hukum Perbandingan Tetap", "Hukum Dalton", "Hipotesis Avogadro"],
+                correct: 3
+            },
+            {
+                question: "Sebanyak 2 gram gas hidrogen bereaksi dengan 16 gram gas oksigen menghasilkan air. Berapa massa air yang terbentuk menurut Hukum Lavoisier?",
+                options: ["14 gram", "16 gram", "18 gram", "32 gram"],
+                correct: 2
+            },
+            {
+                question: "Perbandingan massa karbon dan oksigen dalam Karbon Dioksida (CO2) adalah 3 : 8. Jika 6 gram karbon digunakan, berapakah oksigen yang dibutuhkan?",
+                options: ["8 gram", "16 gram", "24 gram", "32 gram"],
+                correct: 1
+            },
+            {
+                question: "Unsur Nitrogen dan Oksigen dapat membentuk senyawa NO dan senyawa NO2. Hal ini sangat cocok untuk membuktikan berlakunya hukum...",
+                options: ["Lavoisier", "Proust", "Dalton", "Avogadro"],
+                correct: 2
+            },
+            {
+                question: "Jika 10 liter gas hidrogen direaksikan dengan gas oksigen (2H2 + O2 → 2H2O), maka volume uap air (H2O) yang terjadi pada suhu & tekanan yang sama adalah...",
+                options: ["5 liter", "10 liter", "15 liter", "20 liter"],
+                correct: 1
+            },
+            {
+                question: "Gas nitrogen bereaksi dengan gas hidrogen (N2 + 3H2 → 2NH3). Sesuai Hukum Gay-Lussac, perbandingan volumenya (N2 : H2 : NH3) adalah secara berurutan...",
+                options: ["1 : 2 : 3", "2 : 3 : 1", "2 : 1 : 3", "1 : 3 : 2"],
+                correct: 3
+            },
+            {
+                question: "Tahukah kamu, dari manakah ilmuwan hebat Amedeo Avogadro yang meneliti molekul gas ini berasal?",
+                options: ["Inggris", "Perancis", "Jerman", "Italia"],
+                correct: 3
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionNumber = document.getElementById('question-number');
+        const tempScoreElement = document.getElementById('temp-score');
+        const progressBar = document.getElementById('progress');
+        const nextBtn = document.getElementById('btn-next');
+
+        function startQuiz() {
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            updateScoring();
+            loadQuestion();
+        }
+
+        // Fungsi menghitung dan menampilkan skor skala 100
+        function updateScoring() {
+            const currentTempScore = Math.round((score / quizData.length) * 100);
+            tempScoreElement.textContent = currentTempScore;
+            return currentTempScore;
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            nextBtn.style.display = 'none';
+            
+            const currentQ = quizData[currentQuestion];
+            questionText.textContent = currentQ.question;
+            questionNumber.textContent = `Soal ${currentQuestion + 1} / ${quizData.length}`;
+            
+            // Update progress bar
+            const progressPercentage = (currentQuestion / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            // Generate options
+            currentQ.options.forEach((option, index) => {
+                const button = document.createElement('div');
+                button.className = 'option';
+                button.textContent = option;
+                button.onclick = () => selectOption(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(index, selectedButton) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentQ = quizData[currentQuestion];
+            const options = optionsContainer.children;
+
+            // Disable all options
+            for (let opt of options) {
+                opt.classList.add('disabled');
+            }
+
+            // Check if correct
+            if (index === currentQ.correct) {
+                selectedButton.classList.add('correct');
+                score++;
+                updateScoring();
+                createConfetti(selectedButton);
+            } else {
+                selectedButton.classList.add('wrong');
+                // Auto highlight correct answer
+                options[currentQ.correct].classList.add('correct');
+            }
+
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            const finalScoreElement = document.getElementById('final-score');
+            const feedbackElement = document.getElementById('feedback');
+            const resultMascot = document.getElementById('result-mascot');
+
+            // Hitung nilai akhir menjadi maksimal 100
+            const finalScore = Math.round((score / quizData.length) * 100);
+            
+            // Animasi penghitung nilai di hasil akhir
+            let tempScoreDisplay = 0;
+            const scoreInterval = setInterval(() => {
+                if (tempScoreDisplay >= finalScore) {
+                    clearInterval(scoreInterval);
+                    finalScoreElement.textContent = finalScore;
+                } else {
+                    tempScoreDisplay += Math.ceil(finalScore / 20); 
+                    if(tempScoreDisplay > finalScore) tempScoreDisplay = finalScore;
+                    finalScoreElement.textContent = tempScoreDisplay;
+                }
+            }, 40);
+
+            if (finalScore === 100) {
+                feedbackElement.innerHTML = "Luar Biasa! Jenius Kimia Masa Depan! 🌟✨<br>Kamu berhasil meraih poin sempurna!";
+                resultMascot.textContent = "🥇";
+                endGameConfetti();
+            } else if (finalScore >= 80) {
+                feedbackElement.innerHTML = "Hebat Sekali! 🚀<br>Pemahamanmu tentang hukum dasar kimia sangat baik!";
+                resultMascot.textContent = "🥈";
+            } else if (finalScore >= 60) {
+                feedbackElement.innerHTML = "Bagus! 👍<br>Teruslah berlatih agar insting ilmuwanmu semakin hebat!";
+                resultMascot.textContent = "🥉";
+            } else {
+                feedbackElement.innerHTML = "Jangan Menyerah! 💪<br>Ayo pelajari lagi materinya dan coba sekali lagi, kamu pasti bisa!";
+                resultMascot.textContent = "📚";
+            }
+        }
+
+        function restartQuiz() {
+            resultScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+
+        // Fun little confetti effect for correct answers
+        function createConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 15; i++) {
+                spawnConfettiParticle(x, y);
+            }
+        }
+
+        // Big confetti explosion for getting 100 points
+        function endGameConfetti() {
+            const x = window.innerWidth / 2;
+            const y = window.innerHeight / 2;
+            for (let i = 0; i < 60; i++) {
+                spawnConfettiParticle(x, y, true);
+            }
+        }
+
+        function spawnConfettiParticle(x, y, isBig = false) {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.left = x + 'px';
+            confetti.style.top = y + 'px';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+            
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#7ED321', '#9B51E0'];
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            if(Math.random() > 0.5) confetti.style.borderRadius = '50%';
+            else confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+            
+            confetti.style.pointerEvents = 'none';
+            confetti.style.zIndex = '1000';
+            document.body.appendChild(confetti);
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = (isBig ? 8 : 5) + Math.random() * 5;
+            const dx = Math.cos(angle) * velocity;
+            const dy = Math.sin(angle) * velocity - 3; 
+
+            let posX = x;
+            let posY = y;
+            let opacity = 1;
+
+            const animate = () => {
+                posX += dx;
+                posY += dy + (Math.random() * 2); // gravity
+                opacity -= 0.02;
+                
+                confetti.style.left = posX + 'px';
+                confetti.style.top = posY + 'px';
+                confetti.style.opacity = opacity;
+
+                if (opacity > 0) {
+                    requestAnimationFrame(animate);
+                } else {
+                    confetti.remove();
+                }
+            };
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
